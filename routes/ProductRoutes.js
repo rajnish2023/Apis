@@ -19,4 +19,4 @@ router.patch('/updateproduct/:id', authUser, upload.array('images'), updateProdu
 router.delete('/deleteproduct/:id', deleteProduct);
 router.patch('/updateproductstatus/:id', updateProductStatus);
 
-module.exports = router;
+module.exports = router; 
