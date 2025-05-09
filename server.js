@@ -8,7 +8,7 @@ const blogPostRoutes = require('./routes/blogPostRoutes');
 const userAuthRoutes = require('./routes/userAuthRoute');
 const frontendRoutes = require('./routes/frontendRoutes');
 const productCategoryRoutes = require('./routes/ProductCategoryRoutes');
-const productRoutes = require('./routes/productRoutes');
+const productRoutes = require('./routes/ProductRoutes');
 
 dotenv.config();
 connectDB();
