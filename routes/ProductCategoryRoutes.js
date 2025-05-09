@@ -1,0 +1,26 @@
+const express = require('express');
+const router = express.Router();
+const ProductCategoryController = require('../controllers/ProductCategoryController');
+const authUser = require('../middleware/authMiddleware');
+const multer = require('multer');
+
+const storage = multer.diskStorage({
+    destination: function (req, file, cb) {
+        cb(null, './uploads');
+    },
+    filename: function (req, file, cb) {
+        cb(null, Date.now() + file.originalname);
+    },
+});
+const upload = multer({ storage: storage });
+
+
+router.post('/createproductcategory', upload.single('image'), ProductCategoryController.createCategory);
+router.get('/getproductcategories', ProductCategoryController.getCategories);
+router.get('/productcategorydetails/:slug', ProductCategoryController.getCategoryBySlug);
+router.patch('/updateproductCategory/:Id', upload.single('image'), ProductCategoryController.updateCategory);
+router.get('/getproductcategorybyId/:Id', ProductCategoryController.getCategoryById);
+router.delete('/deleteproductcategory/:Id', ProductCategoryController.deleteCategory);
+router.patch('/updateproductcategorystatus/:Id', ProductCategoryController.updateCategoryStatus);
+
+module.exports = router;

@@ -1,0 +1,124 @@
+const asyncHandler = require('express-async-handler');
+const ProductCategory = require('../models/ProductCategory');
+const multer = require('multer');
+
+// Multer configuration for file uploads
+const storage = multer.diskStorage({
+    destination: function (req, file, cb) {
+        cb(null, './uploads');
+    },
+    filename: function (req, file, cb) {
+        cb(null, Date.now() + file.originalname);
+    },
+});
+exports.upload = multer({ storage: storage });
+
+// Controller to create a new product category
+
+exports.createCategory = asyncHandler(async (req, res) => {
+    
+
+    const { title, slug, description,status,metaTitle,metaDescription,metaKeywords } = req.body;
+    console.log(req.body);
+
+    if (!slug) {
+        return res.status(400).json({ message: 'Slug is required' });
+    }
+    const image = req.file?.filename;
+
+    
+    const newCategory = new ProductCategory({
+        title,
+        slug,
+        description,
+        status,
+        metaTitle,
+        metaDescription,
+        metaKeywords,
+        image,
+        createdAt: Date.now(),
+    });
+
+    await newCategory.save();
+    res.status(201).json(newCategory);
+});
+
+// Controller to get all categories
+exports.getCategories = asyncHandler(async (req, res) => {
+    const categories = await ProductCategory.find();
+    res.status(200).json(categories);
+});
+
+// Controller to get a single category by slug
+exports.getCategoryBySlug = asyncHandler(async (req, res) => {
+    const { slug } = req.params;
+    const category = await ProductCategory.findOne({ slug, isDeleted: false });
+    if (!category) {
+        return res.status(404).json({ message: 'Category not found' });
+    }
+    res.status(200).json(category);
+});
+
+// Controller to update a category by ID
+exports.updateCategory = asyncHandler(async (req, res) => {
+    const { Id } = req.params;
+    const { name, slug, description } = req.body;
+    const image = req.file?.path;
+
+    const existingCategory = await ProductCategory.findById(Id);
+    if (!existingCategory) {
+        return res.status(404).json({ message: 'Category not found' });
+    }
+
+    existingCategory.name = name || existingCategory.name;
+    existingCategory.slug = slug || existingCategory.slug;
+    existingCategory.description = description || existingCategory.description;
+    existingCategory.image = image || existingCategory.image;
+    existingCategory.updatedAt = Date.now();
+    existingCategory.isActive = true || existingCategory.isActive;
+
+    await existingCategory.save();
+    res.status(200).json(existingCategory);
+});
+
+
+// Controller to get a category by ID
+exports.getCategoryById = asyncHandler(async (req, res) => {
+    const { Id } = req.params;
+    const category = await ProductCategory.findById(Id);
+    if (!category) {
+        return res.status(404).json({ message: 'Category not found' });
+    }
+    res.status(200).json(category);
+}
+);
+
+
+// Controller to delete a category by ID
+exports.deleteCategory = asyncHandler(async (req, res) => {
+    const { Id } = req.params;
+
+    const existingCategory = await ProductCategory.findById(Id);
+    if (!existingCategory) {
+        return res.status(404).json({ message: 'Category not found' });
+    }
+    await existingCategory.deleteOne();
+    res.status(200).json({ message: 'Category deleted successfully' });
+});
+
+
+// controller to active or inactive status of category  
+
+exports.updateCategoryStatus = asyncHandler(async (req, res) => {
+    const { Id } = req.params;
+    const { status } = req.body;
+
+    const existingCategory = await ProductCategory.findById(Id);
+    if (!existingCategory) {
+        return res.status(404).json({ message: 'Category not found' });
+    }
+    existingCategory.status = status || existingCategory.status;
+    existingCategory.updatedAt = Date.now();
+    await existingCategory.save();
+    res.status(200).json(existingCategory);
+});
