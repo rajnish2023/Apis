@@ -1,30 +1,49 @@
 const express = require('express');
-const BlogController = require('../controllers/FrontendController');
+const FrontViewController = require('../controllers/FrontendController');
 
 const router = express.Router();
 
 // Route to fetch all blogs
-router.get('/blogs', BlogController.getAllBlogs);
+router.get('/blogs', FrontViewController.getAllBlogs);
 
 // Route to fetch blogs by category slug
-router.get('/blogs/category/:category', BlogController.getBlogByCategorySlug);
+router.get('/blogs/category/:category', FrontViewController.getBlogByCategorySlug);
 
 // Route to fetch blogs by author
-router.get('/blogs/author/:author', BlogController.getBlogsByAuthor);
+router.get('/blogs/author/:author', FrontViewController.getBlogsByAuthor);
 
 
 //Route to fetch blog detaisl by slug 
-router.get('/blogs/:slug', BlogController.getBlogBySlug);
+router.get('/blogs/:slug', FrontViewController.getBlogBySlug);
 
 // Route to fetch categories list 
-router.get('/blog/categories', BlogController.getCategories);
+router.get('/blog/categories', FrontViewController.getCategories);
 
 // Route to get author list
-router.get('/blog/authors', BlogController.getAuthors);
+router.get('/blog/authors', FrontViewController.getAuthors);
 
 
 //route to show blog preview
-router.get('/blogs/preview/:slug', BlogController.getBlogPreview);
+router.get('/blogs/preview/:slug', FrontViewController.getBlogPreview);
+
+
+// Route to fetch all active categories
+router.get('/categories', FrontViewController.getProductCategories);
+
+// Route to ProductCategory details by slug
+router.get('/categorydetails/:slug', FrontViewController.getProductCategoryBySlug);
+
+
+// Route to fetch all active products
+router.get('/products', FrontViewController.getAllProducts);
+
+// Route to fetch product details by slug
+router.get('/products/:slug', FrontViewController.getProductBySlug);
+
+
+
+
+
 
 
 
