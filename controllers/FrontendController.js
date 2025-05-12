@@ -157,7 +157,7 @@ exports.getProductBySlug = async (req, res) => {
             return res.status(404).json({ message: 'Product not found or not active' });
         }
         const relatedProducts = await
-            Product.find({ category: product.category, _id: { $ne: product._id }, status: 'active' }).populate('category');
+            Product.find({ category: product.category, _id: { $ne: product._id }, status: 'active' }).select('title slug image').populate('category');
         res.status(200).json({ product, relatedProducts });
     }
     catch (error) {
