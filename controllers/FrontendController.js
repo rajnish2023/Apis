@@ -168,8 +168,9 @@ exports.getProductBySlug = async (req, res) => {
 //fetch all products by category slug with status active and populate the category
 exports.getProductsByCategorySlug = async (req, res) => {
     const { category } = req.params;
+    console.log(category);
     try {
-        const productCategory = await ProductCategory.find
+        const productCategory = await ProductCategory.findOne
             ({ slug: category, status: 'active' });
         if (!productCategory) {
             return res.status(404).json({ message: 'Category not found or not active' });
