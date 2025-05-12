@@ -127,12 +127,14 @@ exports.getProductCategoryBySlug = async (req, res) => {
         if (!category) {
             return res.status(404).json({ message: 'Category not found or not active' });
         }
-        res.status(200).json(category);
+        const products = await Product.find({ category: category._id, status: 'active' })
+            .select('title image slug');
+        res.status(200).json({ category, products });
     }
     catch (error) {
         res.status(500).json({ message: error.message });
     }
-}
+};
 
 
 //fetch all products with status active and populate the category
@@ -168,20 +170,19 @@ exports.getProductBySlug = async (req, res) => {
 //fetch all products by category slug with status active and populate the category
 exports.getProductsByCategorySlug = async (req, res) => {
     const { category } = req.params;
-    console.log(category);
     try {
-        const productCategory = await ProductCategory.findOne
-            ({ slug: category, status: 'active' });
+        const productCategory = await ProductCategory.findOne({ slug: category, status: 'active' });
         if (!productCategory) {
             return res.status(404).json({ message: 'Category not found or not active' });
         }
-        const products = await Product.find({ category: productCategory._id, status: 'active' }).populate('category');
-        res.status(200).json(products);
-    }
-    catch (error) {
+        const products = await Product.find({ category: productCategory._id, status: 'active' })
+            .select('title slug image')
+            .populate('category');
+        res.status(200).json({ category: productCategory, products });
+    } catch (error) {
         res.status(500).json({ message: error.message });
     }
-}
+};
 
 
 
