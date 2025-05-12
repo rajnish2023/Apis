@@ -1,5 +1,5 @@
 const Blog = require('../models/BlogPost');
-const BlogCategory = require('../models/BlogCategory'); 
+const BlogCategory = require('../models/BlogCategory');
 const ProductCategory = require('../models/ProductCategory');
 const Product = require('../models/Product');
 const User = require('../models/User');
@@ -15,7 +15,7 @@ exports.getAllBlogs = async (req, res) => {
     }
 };
 
- 
+
 
 // Fetch blog by slug
 // exports.getBlogBySlug = async (req, res) => {
@@ -32,15 +32,15 @@ exports.getAllBlogs = async (req, res) => {
 exports.getBlogBySlug = async (req, res) => {
     const { slug } = req.params;
     try {
-      const blog = await Blog.findOne({ slug, status: 'Published' }).populate('author').populate('category');
-      if (!blog) {
-        return res.status(404).json({ message: 'Blog not found or not published' });
-      }
-      res.status(200).json(blog);
+        const blog = await Blog.findOne({ slug, status: 'Published' }).populate('author').populate('category');
+        if (!blog) {
+            return res.status(404).json({ message: 'Blog not found or not published' });
+        }
+        res.status(200).json(blog);
     } catch (error) {
-      res.status(500).json({ message: error.message });
+        res.status(500).json({ message: error.message });
     }
-  };
+};
 // fetch categories list if status is active  
 
 exports.getCategories = async (req, res) => {
@@ -155,7 +155,7 @@ exports.getProductBySlug = async (req, res) => {
             return res.status(404).json({ message: 'Product not found or not active' });
         }
         const relatedProducts = await
-        Product.find({ category: product.category, _id: { $ne: product._id }, status: 'active' }).populate('category');
+            Product.find({ category: product.category, _id: { $ne: product._id }, status: 'active' }).populate('category');
         res.status(200).json({ product, relatedProducts });
     }
     catch (error) {
@@ -165,8 +165,26 @@ exports.getProductBySlug = async (req, res) => {
 
 
 
- 
- 
+//fetch all products by category slug with status active and populate the category
+exports.getProductsByCategorySlug = async (req, res) => {
+    const { category } = req.params;
+    try {
+        const productCategory = await ProductCategory.find
+            ({ slug: category, status: 'active' });
+        if (!productCategory) {
+            return res.status(404).json({ message: 'Category not found or not active' });
+        }
+        const products = await Product.find({ category: productCategory._id, status: 'active' }).populate('category');
+        res.status(200).json(products);
+    }
+    catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+}
 
- 
+
+
+
+
+
 

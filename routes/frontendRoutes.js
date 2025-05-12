@@ -33,6 +33,10 @@ router.get('/categories', FrontViewController.getProductCategories);
 // Route to ProductCategory details by slug
 router.get('/categorydetails/:slug', FrontViewController.getProductCategoryBySlug);
 
+// Route tp fetch all products by category slug
+
+router.get('/products/category/:category', FrontViewController.getProductsByCategorySlug);
+
 
 // Route to fetch all active products
 router.get('/products', FrontViewController.getAllProducts);
