@@ -128,7 +128,7 @@ exports.getProductCategoryBySlug = async (req, res) => {
             return res.status(404).json({ message: 'Category not found or not active' });
         }
         const products = await Product.find({ category: category._id, status: 'active' })
-            .select('title image slug');
+            .select('title images slug');
         res.status(200).json({ category, products });
     }
     catch (error) {
