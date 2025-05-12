@@ -18,7 +18,7 @@ exports.upload = multer({ storage: storage });
 exports.createCategory = asyncHandler(async (req, res) => {
     
 
-    const { title, slug, description,status,metaTitle,metaDescription,metaKeywords } = req.body;
+    const { title, slug, description,status,metaTitle,metaDescription,metaKeywords,faqs } = req.body;
     console.log(req.body);
 
     if (!slug) {
@@ -26,6 +26,7 @@ exports.createCategory = asyncHandler(async (req, res) => {
     }
     const image = req.file?.filename;
 
+    const parsedFaqs = typeof faqs === 'string' ? JSON.parse(faqs) : faqs || [];
     
     const newCategory = new ProductCategory({
         title,
@@ -36,6 +37,7 @@ exports.createCategory = asyncHandler(async (req, res) => {
         metaDescription,
         metaKeywords,
         image,
+        faqs: parsedFaqs,
         createdAt: Date.now(),
     });
 
@@ -70,12 +72,17 @@ exports.updateCategory = asyncHandler(async (req, res) => {
         return res.status(404).json({ message: 'Category not found' });
     }
 
+    // for faqs
+    const { faqs } = req.body;
+    const parsedFaqs = typeof faqs === 'string' ? JSON.parse(faqs) : faqs || [];
+
     existingCategory.name = name || existingCategory.name;
     existingCategory.slug = slug || existingCategory.slug;
     existingCategory.description = description || existingCategory.description;
     existingCategory.image = image || existingCategory.image;
     existingCategory.updatedAt = Date.now();
     existingCategory.isActive = true || existingCategory.isActive;
+    existingCategory.faqs = parsedFaqs || existingCategory.faqs;
 
     await existingCategory.save();
     res.status(200).json(existingCategory);
@@ -122,3 +129,6 @@ exports.updateCategoryStatus = asyncHandler(async (req, res) => {
     await existingCategory.save();
     res.status(200).json(existingCategory);
 });
+
+
+

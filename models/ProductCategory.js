@@ -9,6 +9,12 @@ const productCategorySchema = new mongoose.Schema({
     metaDescription: {type: String},
     metaKeywords: {type: String},
     status: {type: String,enum: ['active', 'inactive'],default: 'active'},
+    faqs: [
+        {
+            title: String,
+            description:String,
+        }
+    ],
     createdAt: {type: Date,default: Date.now,},
     updatedAt: {type: Date,default: Date.now,},
 
