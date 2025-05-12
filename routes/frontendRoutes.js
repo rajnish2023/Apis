@@ -35,7 +35,7 @@ router.get('/categorydetails/:slug', FrontViewController.getProductCategoryBySlu
 
 // Route tp fetch all products by category slug
 
-router.get('/products/category/:category', FrontViewController.getProductsByCategorySlug);
+router.get('/productscategory/:category', FrontViewController.getProductsByCategorySlug);
 
 
 // Route to fetch all active products
