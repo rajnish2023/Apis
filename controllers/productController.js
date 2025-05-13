@@ -122,9 +122,14 @@ exports.updateProduct = asyncHandler(async (req, res) => {
     const uploadedImages = req.files?.images?.map(file => file.filename) || [];
     
     product.images = [...existingImages, ...uploadedImages];
+
+    // const featuredImage = req.files?.featuredimage?.[0]?.filename || null;
+    // product.featuredimage = featuredImage;
+
+    if (req.files?.featuredimage?.[0]?.filename) {
+      product.featuredimage = req.files.featuredimage[0].filename;
+    }
     
-    const featuredImage = req.files?.featuredimage?.[0]?.filename || null;
-    product.featuredimage = featuredImage;
     
   
     
