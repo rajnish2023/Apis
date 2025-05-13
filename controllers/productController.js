@@ -37,13 +37,15 @@ exports.createProduct = asyncHandler(async (req, res) => {
     throw new Error('Product with this slug already exists');
   }
 
-  const images = req.files?.map(file => file.filename) || [];
+  const images = req.files?.images?.map(file => file.filename) || [];
+  const featuredimage = req.files?.featuredimage?.[0]?.filename || null;
+
 
   const parsedFaqs = typeof faqs === 'string' ? JSON.parse(faqs) : faqs || [];
 
   const product = await Product.create({
     title, slug, price, stock, category, brand, sku, description,
-    images, metaTitle, metaDescription, metaKeywords, status,faqs: parsedFaqs
+    images, featuredimage, metaTitle, metaDescription, metaKeywords, status,faqs: parsedFaqs
   });
 
   await product.populate('category', 'title slug');
@@ -112,14 +114,20 @@ exports.updateProduct = asyncHandler(async (req, res) => {
       product.faqs = parsedFaqs;
     }
   
-    // Retain existing images + add new uploaded images
     let existingImages = req.body.existingImages || [];
     if (!Array.isArray(existingImages)) {
       existingImages = [existingImages];
     }
-  
-    const uploadedImages = req.files?.map(file => file.filename) || [];
+    
+    const uploadedImages = req.files?.images?.map(file => file.filename) || [];
+    
     product.images = [...existingImages, ...uploadedImages];
+    
+    const featuredImage = req.files?.featuredimage?.[0]?.filename || null;
+    product.featuredimage = featuredImage;
+    
+  
+    
   
     product.updatedAt = Date.now();
   

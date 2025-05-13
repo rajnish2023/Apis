@@ -12,10 +12,16 @@ const {
 
 const authUser = require('../middleware/authMiddleware');
 
-router.post('/createproduct', authUser, upload.array('images'), createProduct);
+router.post('/createproduct', authUser, upload.fields([
+    { name: 'images', maxCount: 5 },
+    { name: 'featuredimage', maxCount: 1 },
+]), createProduct);
 router.get('/getproducts', getAllProducts);
 router.get('/getproductbyId/:id', getProductById);
-router.patch('/updateproduct/:id', authUser, upload.array('images'), updateProduct);
+router.patch('/updateproduct/:id', authUser, upload.fields([
+    { name: 'images', maxCount: 5 },
+    { name: 'featuredimage', maxCount: 1 },
+]), updateProduct);
 router.delete('/deleteproduct/:id', deleteProduct);
 router.patch('/updateproductstatus/:id', updateProductStatus);
 

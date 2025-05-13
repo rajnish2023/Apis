@@ -10,6 +10,7 @@ const productSchema = new mongoose.Schema({
     sku: { type: String, required: true },
     description: { type: String, required: true },
     images: [{ type: String }], 
+    featuredimage: {type: String},
     metaTitle: { type: String },
     metaDescription: { type: String },
     metaKeywords: { type: String },
