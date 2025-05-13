@@ -24,7 +24,9 @@ exports.createCategory = asyncHandler(async (req, res) => {
     if (!slug) {
         return res.status(400).json({ message: 'Slug is required' });
     }
-    const image = req.file?.filename;
+    const image = req.files?.image?.[0]?.filename;
+    const categoryicon = req.files?.categoryicon?.[0]?.filename;
+    const featuredimage = req.files?.featuredimage?.[0]?.filename;
 
     const parsedFaqs = typeof faqs === 'string' ? JSON.parse(faqs) : faqs || [];
     
@@ -37,6 +39,8 @@ exports.createCategory = asyncHandler(async (req, res) => {
         metaDescription,
         metaKeywords,
         image,
+        categoryicon,
+        featuredimage,
         faqs: parsedFaqs,
         createdAt: Date.now(),
     });
@@ -64,9 +68,13 @@ exports.getCategoryBySlug = asyncHandler(async (req, res) => {
 // Controller to update a category by ID
 exports.updateCategory = asyncHandler(async (req, res) => {
     const { Id } = req.params;
-    const { name, slug, description } = req.body;
-    const image = req.file?.path;
+    const { name, slug, description,metaTitle, metaDescription, metaKeywords, } = req.body;
+    
+    const image = req.files?.image?.[0]?.filename;
+    const categoryicon = req.files?.categoryicon?.[0]?.filename;
+    const featuredimage = req.files?.featuredimage?.[0]?.filename;
 
+    
     const existingCategory = await ProductCategory.findById(Id);
     if (!existingCategory) {
         return res.status(404).json({ message: 'Category not found' });
@@ -80,6 +88,12 @@ exports.updateCategory = asyncHandler(async (req, res) => {
     existingCategory.slug = slug || existingCategory.slug;
     existingCategory.description = description || existingCategory.description;
     existingCategory.image = image || existingCategory.image;
+    existingCategory.categoryicon = categoryicon || existingCategory.categoryicon;
+    existingCategory.featuredimage = featuredimage || existingCategory.featuredimage;
+    existingCategory.metaTitle = metaTitle || existingCategory.metaTitle;
+    existingCategory.metaKeywords = metaKeywords || existingCategory.metaKeywords;
+    existingCategory.metaDescription = metaDescription || existingCategory.metaDescription;
+
     existingCategory.updatedAt = Date.now();
     existingCategory.isActive = true || existingCategory.isActive;
     existingCategory.faqs = parsedFaqs || existingCategory.faqs;

@@ -15,10 +15,22 @@ const storage = multer.diskStorage({
 const upload = multer({ storage: storage });
 
 
-router.post('/createproductcategory', upload.single('image'), ProductCategoryController.createCategory);
+router.post(
+    '/createproductcategory',
+    upload.fields([
+        { name: 'image', maxCount: 1 },
+        { name: 'categoryicon', maxCount: 1 },
+        { name: 'featuredimage', maxCount: 1 },
+    ]),
+    ProductCategoryController.createCategory
+);
 router.get('/getproductcategories', ProductCategoryController.getCategories);
 router.get('/productcategorydetails/:slug', ProductCategoryController.getCategoryBySlug);
-router.patch('/updateproductCategory/:Id', upload.single('image'), ProductCategoryController.updateCategory);
+router.patch('/updateproductCategory/:Id', upload.fields([
+    { name: 'image', maxCount: 1 },
+    { name: 'categoryicon', maxCount: 1 },
+    { name: 'featuredimage', maxCount: 1 },
+]), ProductCategoryController.updateCategory);
 router.get('/getproductcategorybyId/:Id', ProductCategoryController.getCategoryById);
 router.delete('/deleteproductcategory/:Id', ProductCategoryController.deleteCategory);
 router.patch('/updateproductcategorystatus/:Id', ProductCategoryController.updateCategoryStatus);

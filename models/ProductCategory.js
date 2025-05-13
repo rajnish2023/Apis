@@ -5,6 +5,8 @@ const productCategorySchema = new mongoose.Schema({
     slug: {type: String,required: true,unique: true,},
     description: {type: String,required: true,},
     image: {type: String},
+    categoryicon: {type: String},
+    featuredimage: {type: String},
     metaTitle: {type: String},
     metaDescription: {type: String},
     metaKeywords: {type: String},
