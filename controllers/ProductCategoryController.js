@@ -68,7 +68,7 @@ exports.getCategoryBySlug = asyncHandler(async (req, res) => {
 // Controller to update a category by ID
 exports.updateCategory = asyncHandler(async (req, res) => {
     const { Id } = req.params;
-    const { name, slug, description,metaTitle, metaDescription, metaKeywords, } = req.body;
+    const { title, slug, description,metaTitle, metaDescription, metaKeywords, } = req.body;
     
     const image = req.files?.image?.[0]?.filename;
     const categoryicon = req.files?.categoryicon?.[0]?.filename;
@@ -84,7 +84,7 @@ exports.updateCategory = asyncHandler(async (req, res) => {
     const { faqs } = req.body;
     const parsedFaqs = typeof faqs === 'string' ? JSON.parse(faqs) : faqs || [];
 
-    existingCategory.name = name || existingCategory.name;
+    existingCategory.title = title || existingCategory.title;
     existingCategory.slug = slug || existingCategory.slug;
     existingCategory.description = description || existingCategory.description;
     existingCategory.image = image || existingCategory.image;
