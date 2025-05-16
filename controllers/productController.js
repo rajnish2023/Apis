@@ -14,7 +14,7 @@ const generateSlug = (text) => {
 exports.createProduct = asyncHandler(async (req, res) => {
   const {
     title, price, stock, category, brand, sku,
-    description, metaTitle, metaDescription, metaKeywords, status,faqs
+    description, metaTitle, metaDescription, metaKeywords, status,specifications,faqs
   } = req.body;
 
   console.log(faqs || []);
@@ -40,12 +40,14 @@ exports.createProduct = asyncHandler(async (req, res) => {
   const images = req.files?.images?.map(file => file.filename) || [];
   const featuredimage = req.files?.featuredimage?.[0]?.filename || null;
 
-
+   
   const parsedFaqs = typeof faqs === 'string' ? JSON.parse(faqs) : faqs || [];
+
+  const parsedSpecifications =  typeof specifications === 'string' ? JSON.parse(specifications) : specifications || [];
 
   const product = await Product.create({
     title, slug, price, stock, category, brand, sku, description,
-    images, featuredimage, metaTitle, metaDescription, metaKeywords, status,faqs: parsedFaqs
+    images, featuredimage, metaTitle, metaDescription, metaKeywords, status,specifications:parsedSpecifications,faqs: parsedFaqs
   });
 
   await product.populate('category', 'title slug');
@@ -86,7 +88,7 @@ exports.getProductById = asyncHandler(async (req, res) => {
 exports.updateProduct = asyncHandler(async (req, res) => {
     const {
       title, price, stock, category, brand, sku,
-      description, metaTitle, metaDescription, metaKeywords, status,faqs
+      description, metaTitle, metaDescription, metaKeywords, status,specifications,faqs
     } = req.body;
    
     console.log(faqs || []);
@@ -112,6 +114,11 @@ exports.updateProduct = asyncHandler(async (req, res) => {
     if (faqs) {
       const parsedFaqs = typeof faqs === 'string' ? JSON.parse(faqs) : faqs || [];
       product.faqs = parsedFaqs;
+    }
+
+    if (specifications) {
+      const parsedspecifications = typeof specifications === 'string' ? JSON.parse(specifications) : specifications || [];
+      product.specifications = parsedspecifications;
     }
   
     let existingImages = req.body.existingImages || [];

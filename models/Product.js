@@ -21,6 +21,12 @@ const productSchema = new mongoose.Schema({
           description: String
         }
       ],
+      specifications: [
+        {
+          label: String,
+          value: String
+        }
+      ],
     createdAt: { type: Date, default: Date.now },
     updatedAt: { type: Date, default: Date.now },
 });
