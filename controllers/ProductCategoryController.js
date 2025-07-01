@@ -18,7 +18,7 @@ exports.upload = multer({ storage: storage });
 exports.createCategory = asyncHandler(async (req, res) => {
     
 
-    const { title, slug, description,status,metaTitle,metaDescription,metaKeywords,faqs } = req.body;
+    const { title, slug,shortdescription,description,status,metaTitle,metaDescription,metaKeywords,faqs } = req.body;
     console.log(req.body);
 
     if (!slug) {
@@ -33,6 +33,7 @@ exports.createCategory = asyncHandler(async (req, res) => {
     const newCategory = new ProductCategory({
         title,
         slug,
+        shortdescription,
         description,
         status,
         metaTitle,
@@ -68,7 +69,7 @@ exports.getCategoryBySlug = asyncHandler(async (req, res) => {
 // Controller to update a category by ID
 exports.updateCategory = asyncHandler(async (req, res) => {
     const { Id } = req.params;
-    const { title, slug, description,metaTitle, metaDescription, metaKeywords, } = req.body;
+    const { title, slug,shortdescription, description,metaTitle, metaDescription, metaKeywords, } = req.body;
     
     const image = req.files?.image?.[0]?.filename;
     const categoryicon = req.files?.categoryicon?.[0]?.filename;
@@ -86,6 +87,7 @@ exports.updateCategory = asyncHandler(async (req, res) => {
 
     existingCategory.title = title || existingCategory.title;
     existingCategory.slug = slug || existingCategory.slug;
+    existingCategory.shortdescription = shortdescription ||existingCategory.shortdescription;
     existingCategory.description = description || existingCategory.description;
     existingCategory.image = image || existingCategory.image;
     existingCategory.categoryicon = categoryicon || existingCategory.categoryicon;
