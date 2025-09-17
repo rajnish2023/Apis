@@ -85,7 +85,10 @@ exports.getBlogsByAuthor = async (req, res) => {
 
 exports.getAuthors = async (req, res) => {
     try {
-        const authors = await User.find({ status: 'Active' });
+        const authors = await User.find({ 
+            status: 'Active', 
+            role: { $ne: 'superAdmin' }  
+        });
         res.status(200).json(authors);
     } catch (error) {
         res.status(500).json({ message: error.message });
