@@ -12,9 +12,10 @@ const generateSlug = (text) => {
 
 //Create a new product
 exports.createProduct = asyncHandler(async (req, res) => {
+  console.log(req.body);
   const {
     title, price, stock, category, brand, sku,
-    description, metaTitle, metaDescription, metaKeywords, status,specifications,faqs
+    description, metaTitle, metaDescription, metaKeywords, status,specifications,faqs,schema
   } = req.body;
 
   console.log(faqs || []);
@@ -45,9 +46,11 @@ exports.createProduct = asyncHandler(async (req, res) => {
 
   const parsedSpecifications =  typeof specifications === 'string' ? JSON.parse(specifications) : specifications || [];
 
+  const parsedSchema = typeof schema === 'string' ? JSON.parse(schema) : schema || [];
+
   const product = await Product.create({
     title, slug, price, stock, category, brand, sku, description,
-    images, featuredimage, metaTitle, metaDescription, metaKeywords, status,specifications:parsedSpecifications,faqs: parsedFaqs
+    images, featuredimage, metaTitle, metaDescription, metaKeywords, status,specifications:parsedSpecifications,faqs: parsedFaqs,schema: parsedSchema
   });
 
   await product.populate('category', 'title slug');
@@ -88,7 +91,7 @@ exports.getProductById = asyncHandler(async (req, res) => {
 exports.updateProduct = asyncHandler(async (req, res) => {
     const {
       title, price, stock, category, brand, sku,
-      description, metaTitle, metaDescription, metaKeywords, status,specifications,faqs
+      description, metaTitle, metaDescription, metaKeywords, status,specifications,faqs,schema
     } = req.body;
    
     console.log(faqs || []);
@@ -119,6 +122,11 @@ exports.updateProduct = asyncHandler(async (req, res) => {
     if (specifications) {
       const parsedspecifications = typeof specifications === 'string' ? JSON.parse(specifications) : specifications || [];
       product.specifications = parsedspecifications;
+    }
+
+    if (schema) {
+      const parsedSchema = typeof schema === 'string' ? JSON.parse(schema) : schema || [];
+      product.schema = parsedSchema;
     }
   
     let existingImages = req.body.existingImages || [];
