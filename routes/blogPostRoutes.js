@@ -28,4 +28,7 @@ router.patch('/updateblogpost/:id', BlogPostController.upload.fields([
 // Route to delete a blog post by its slug
 router.delete('/deleteblogpost/:slug', BlogPostController.deleteBlogPost);
 
+//Route to delete a blog post by ID
+router.delete('/deleteblogpostbyId/:id', BlogPostController.deleteBlogPostById);
+
 module.exports = router;
