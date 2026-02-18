@@ -10,7 +10,7 @@ const userSchema = new mongoose.Schema(
     aboutus: { type: String, default: 'Hey there' },
     linkedin: { type: String, default: '' },
     status: { type: String, enum: ['Pending', 'Active'], default: 'Pending' },
-    role: { type: String, enum: ['superAdmin', 'admin', 'user','seo-expert'], default: 'user' },
+    role: { type: String, enum: ['superAdmin', 'admin', 'user','seo-expert','content-writer'], default: 'user' },
   },
   { timestamps: true }
 );
