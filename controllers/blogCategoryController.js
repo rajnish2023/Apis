@@ -29,7 +29,7 @@ exports.createCategory = asyncHandler(async (req, res) => {
 
  
 exports.getAllCategories = asyncHandler(async (req, res) => {
-  const categories = await BlogCategory.find();
+  const categories = await BlogCategory.find({ status: 'Active' });
   res.status(200).json(categories);
 });
 
