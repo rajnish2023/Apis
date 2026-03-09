@@ -31,4 +31,7 @@ router.delete('/deleteblogpost/:slug', BlogPostController.deleteBlogPost);
 //Route to delete a blog post by ID
 router.delete('/deleteblogpostbyId/:id', BlogPostController.deleteBlogPostById);
 
+// Route to transfer blog post by token, postId, newAuthorId
+router.patch('/transferblogpostauthor/:postId', authenticate, BlogPostController.transferBlogPost);
+
 module.exports = router;

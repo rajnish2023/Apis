@@ -3,6 +3,7 @@ const BlogCategory = require('../models/BlogCategory');
 const User = require('../models/User');
 const multer = require('multer');
 const path = require('path');
+const mongoose = require('mongoose');
 
 
 const storage = multer.diskStorage({
@@ -244,6 +245,44 @@ const deleteBlogPostById = async (req, res) => {
   }
 };
 
+// Transfer blog post by token, postId, newAuthorId
+ 
+ const transferBlogPost = async (req, res) => {
+  try {
+    const { postId } = req.params;
+    const { newAuthorId } = req.body;
+
+    if (!mongoose.Types.ObjectId.isValid(postId) || !mongoose.Types.ObjectId.isValid(newAuthorId)) {
+      return res.status(400).json({ message: "Invalid ID" });
+    }
+
+    const authorExists = await User.exists({ _id: newAuthorId });
+    if (!authorExists) {
+      return res.status(404).json({ message: "Author not found" });
+    }
+
+    const blogPost = await BlogPost.findByIdAndUpdate(
+      postId,
+      { author: newAuthorId },
+      { new: true }
+    );
+
+    if (!blogPost) {
+      return res.status(404).json({ message: "Blog post not found" });
+    }
+
+    res.status(200).json({
+      message: "Blog transferred successfully",
+      blogPost
+    });
+
+  } catch (error) {
+    console.error("Transfer Blog Error:", error);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+};
+
+
 module.exports = {
   createBlogPost,
   BlogPostsAll,
@@ -253,5 +292,6 @@ module.exports = {
   deleteBlogPost,
   deleteBlogPostById,
   getBlogPostsByUser,
+  transferBlogPost,
   upload,  
 };
