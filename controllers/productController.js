@@ -90,7 +90,7 @@ exports.getProductById = asyncHandler(async (req, res) => {
 //Update product
 exports.updateProduct = asyncHandler(async (req, res) => {
     const {
-      title, price, stock, category, brand, sku,
+      title, slug, price, stock, category, brand, sku,
       description, metaTitle, metaDescription, metaKeywords, status,specifications,faqs,schema
     } = req.body;
    
@@ -103,7 +103,8 @@ exports.updateProduct = asyncHandler(async (req, res) => {
     }
   
     if (title) product.title = title;
-    if (title) product.slug = generateSlug(title);
+    // if (title) product.slug = generateSlug(title);
+    if (slug) product.slug = slug
     if (price !== undefined) product.price = price;
     if (stock !== undefined) product.stock = stock;
     if (category) product.category = category;
