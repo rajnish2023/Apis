@@ -83,7 +83,8 @@ const BlogPostsAll = async (req, res) => {
       if (req.user.role === 'superAdmin') {
         blogPosts = await BlogPost.find().populate('category').populate('author');
       } else {
-        blogPosts = await BlogPost.find({ author: req.user._id }).populate('category').populate('author');
+        // blogPosts = await BlogPost.find({ author: req.user._id }).populate('category').populate('author');
+        blogPosts = await BlogPost.find().populate('category').populate('author');
       }
 
       res.status(200).json(blogPosts);
