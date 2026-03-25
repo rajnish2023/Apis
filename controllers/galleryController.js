@@ -59,8 +59,7 @@ const deleteGalleryImage = asyncHandler(async (req, res) => {
     }
  
     gallery.images.splice(index, 1);
-    gallery.alts.splice(index, 1);
-    gallery.titles.splice(index, 1);
+    
  
     if (gallery.images.length === 0) {
         await Gallery.findByIdAndDelete(galleryId);
