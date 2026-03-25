@@ -44,6 +44,10 @@ router.get('/products', FrontViewController.getAllProducts);
 // Route to fetch product details by slug
 router.get('/productdetails/:slug', FrontViewController.getProductBySlug);
 
+// Route to get Product Media Images
+
+router.get('/productgalleryimages', FrontViewController.getProductGalleryImages);
+
 
 
 

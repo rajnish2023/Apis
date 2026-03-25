@@ -3,6 +3,8 @@ const BlogCategory = require('../models/BlogCategory');
 const ProductCategory = require('../models/ProductCategory');
 const Product = require('../models/Product');
 const User = require('../models/User');
+const Gallery = require('../models/ProductGallery');
+const asyncHandler = require('express-async-handler');
 
 // Fetch all blogs with status published and populate author and category 
 
@@ -187,6 +189,11 @@ exports.getProductsByCategorySlug = async (req, res) => {
     }
 };
 
+
+exports.getProductGalleryImages = asyncHandler(async (req, res) => {
+    const galleries = await Gallery.find().sort({ createdAt: -1 });
+    res.status(200).json(galleries);
+});
 
 
 
