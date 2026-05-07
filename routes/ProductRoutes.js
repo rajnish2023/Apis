@@ -7,7 +7,8 @@ const {
   getProductById,
   updateProduct,
   deleteProduct,
-  updateProductStatus
+  updateProductStatus,
+  updateProductNoindex
 } = require('../controllers/productController');
 
 const authUser = require('../middleware/authMiddleware');
@@ -24,5 +25,6 @@ router.patch('/updateproduct/:id', authUser, upload.fields([
 ]), updateProduct);
 router.delete('/deleteproduct/:id', deleteProduct);
 router.patch('/updateproductstatus/:id', updateProductStatus);
+router.put('/productnoindex/:id',updateProductNoindex);
 
 module.exports = router; 

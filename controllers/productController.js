@@ -201,3 +201,24 @@ exports.updateProductStatus = asyncHandler(async (req, res) => {
     });
 }
 );
+
+//update product Noindex status
+exports.updateProductNoindex = asyncHandler(async (req, res) => {
+  try {
+    const product = await Product.findByIdAndUpdate(
+      req.params.id,
+      { noIndex: req.body.noIndex },
+      { new: true }
+    );
+
+    res.json({
+      success: true,
+      data: product
+    });
+  } catch (err) {
+    res.status(500).json({
+      success: false,
+      message: err.message
+    });
+  }
+});

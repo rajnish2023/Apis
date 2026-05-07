@@ -10,6 +10,7 @@ const frontendRoutes = require('./routes/frontendRoutes');
 const productCategoryRoutes = require('./routes/ProductCategoryRoutes');
 const productRoutes = require('./routes/ProductRoutes');
 const productGalleryRoutes = require('./routes/productgalleryRoutes');
+const locationRoutes = require('./routes/locationRoutes');
 
 dotenv.config();
 connectDB();
@@ -30,6 +31,7 @@ app.use('/api/frontend', frontendRoutes);
 app.use('/api/productcategory', productCategoryRoutes);
 app.use('/api/product', productRoutes);
 app.use('/api/productgallery', productGalleryRoutes);
+app.use('/api/locations', locationRoutes);
 
 
 const PORT = process.env.PORT || 5000;

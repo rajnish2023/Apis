@@ -28,6 +28,10 @@ const productSchema = new mongoose.Schema({
         }
       ],
     schema: [{type: String}],
+    noIndex: {
+    type: Boolean,
+    default: false
+    },
     createdAt: { type: Date, default: Date.now },
     updatedAt: { type: Date, default: Date.now },
 });

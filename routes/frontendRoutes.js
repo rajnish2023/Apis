@@ -48,6 +48,12 @@ router.get('/productdetails/:slug', FrontViewController.getProductBySlug);
 
 router.get('/productgalleryimages', FrontViewController.getProductGalleryImages);
 
+// Route to get All Locations
+router.get('/locations',FrontViewController.getAllLocations);
+
+//Route to get location details
+router.get('/locationdetails/:slug',FrontViewController.locationdetails);
+
 
 
 
