@@ -27,6 +27,8 @@ exports.createCategory = asyncHandler(async (req, res) => {
     const image = req.files?.image?.[0]?.filename;
     const categoryicon = req.files?.categoryicon?.[0]?.filename;
     const featuredimage = req.files?.featuredimage?.[0]?.filename;
+    const aboutusimage = req.files?.aboutusimage?.[0]?.filename;
+    const ctaimage = req.files?.ctaimage?.[0]?.filename;
 
     const parsedFaqs = typeof faqs === 'string' ? JSON.parse(faqs) : faqs || [];
     
@@ -45,6 +47,8 @@ exports.createCategory = asyncHandler(async (req, res) => {
         featuredimage,
         faqs: parsedFaqs,
         createdAt: Date.now(),
+        aboutusimage,
+        ctaimage
     });
 
     await newCategory.save();
@@ -75,7 +79,8 @@ exports.updateCategory = asyncHandler(async (req, res) => {
     const image = req.files?.image?.[0]?.filename;
     const categoryicon = req.files?.categoryicon?.[0]?.filename;
     const featuredimage = req.files?.featuredimage?.[0]?.filename;
-
+    const aboutusimage = req.files?.aboutusimage?.[0]?.filename;
+    const ctaimage = req.files?.ctaimage?.[0]?.filename;
     
     const existingCategory = await ProductCategory.findById(Id);
     if (!existingCategory) {
@@ -94,6 +99,8 @@ exports.updateCategory = asyncHandler(async (req, res) => {
     existingCategory.image = image || existingCategory.image;
     existingCategory.categoryicon = categoryicon || existingCategory.categoryicon;
     existingCategory.featuredimage = featuredimage || existingCategory.featuredimage;
+    existingCategory.aboutusimage = aboutusimage || existingCategory.aboutusimage;
+    existingCategory.ctaimage = ctaimage || existingCategory.ctaimage;
     existingCategory.metaTitle = metaTitle || existingCategory.metaTitle;
     existingCategory.metaKeywords = metaKeywords || existingCategory.metaKeywords;
     existingCategory.metaDescription = metaDescription || existingCategory.metaDescription;

@@ -21,6 +21,8 @@ router.post(
         { name: 'image', maxCount: 1 },
         { name: 'categoryicon', maxCount: 1 },
         { name: 'featuredimage', maxCount: 1 },
+        { name: 'aboutusimage', maxCount: 1 },
+        { name: 'ctaimage', maxCount: 1 },
     ]),
     ProductCategoryController.createCategory
 );
@@ -30,6 +32,8 @@ router.patch('/updateproductCategory/:Id', upload.fields([
     { name: 'image', maxCount: 1 },
     { name: 'categoryicon', maxCount: 1 },
     { name: 'featuredimage', maxCount: 1 },
+    { name: 'aboutusimage', maxCount: 1 },
+    { name: 'ctaimage', maxCount: 1 },
 ]), ProductCategoryController.updateCategory);
 router.get('/getproductcategorybyId/:Id', ProductCategoryController.getCategoryById);
 router.delete('/deleteproductcategory/:Id', ProductCategoryController.deleteCategory);

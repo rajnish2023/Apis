@@ -9,6 +9,8 @@ const productCategorySchema = new mongoose.Schema({
     image: {type: String},
     categoryicon: {type: String},
     featuredimage: {type: String},
+    aboutusimage: {type: String},
+    ctaimage: {type: String},
     metaTitle: {type: String},
     metaDescription: {type: String},
     metaKeywords: {type: String},
