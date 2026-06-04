@@ -4,6 +4,7 @@ const ProductCategory = require('../models/ProductCategory');
 const Product = require('../models/Product');
 const User = require('../models/User');
 const Gallery = require('../models/ProductGallery');
+const ProductBrassGallery = require('../models/ProductBrassGallery');
 const Location = require('../models/Location');
 const asyncHandler = require('express-async-handler');
 
@@ -154,6 +155,7 @@ exports.getAllProducts = async (req, res) => {
 }
 
 
+
 //fetch product by slug with status active and populate the category also related products
 exports.getProductBySlug = async (req, res) => {
     const { slug } = req.params;
@@ -193,6 +195,12 @@ exports.getProductsByCategorySlug = async (req, res) => {
 
 exports.getProductGalleryImages = asyncHandler(async (req, res) => {
     const galleries = await Gallery.find().sort({ createdAt: -1 });
+    res.status(200).json(galleries);
+});
+
+
+exports.getProductBrassGalleryImages = asyncHandler(async (req, res) => {
+    const galleries = await ProductBrassGallery.find().sort({ createdAt: -1 });
     res.status(200).json(galleries);
 });
 

@@ -11,6 +11,7 @@ const productCategoryRoutes = require('./routes/ProductCategoryRoutes');
 const productRoutes = require('./routes/ProductRoutes');
 const productGalleryRoutes = require('./routes/productgalleryRoutes');
 const locationRoutes = require('./routes/locationRoutes');
+const productBrassGalleryRoutes = require('./routes/productbrassRoutes');
 
 dotenv.config();
 connectDB();
@@ -31,6 +32,7 @@ app.use('/api/frontend', frontendRoutes);
 app.use('/api/productcategory', productCategoryRoutes);
 app.use('/api/product', productRoutes);
 app.use('/api/productgallery', productGalleryRoutes);
+app.use('/api/productbrassgalleries', productBrassGalleryRoutes);
 app.use('/api/locations', locationRoutes);
 
 
