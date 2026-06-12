@@ -18,7 +18,7 @@ exports.upload = multer({ storage: storage });
 exports.createCategory = asyncHandler(async (req, res) => {
     
 
-    const { title, slug,shortdescription,extDescription,description,status,metaTitle,metaDescription,metaKeywords,faqs } = req.body;
+    const { title, slug,shortdescription,extDescription,description,status,metaTitle,metaDescription,metaKeywords,faqs,schema } = req.body;
     console.log(req.body);
 
     if (!slug) {
@@ -31,7 +31,7 @@ exports.createCategory = asyncHandler(async (req, res) => {
     const ctaimage = req.files?.ctaimage?.[0]?.filename;
 
     const parsedFaqs = typeof faqs === 'string' ? JSON.parse(faqs) : faqs || [];
-    
+    const parsedSchema = typeof schema === 'string' ? JSON.parse(schema) : schema || [];
     const newCategory = new ProductCategory({
         title,
         slug,
@@ -42,6 +42,7 @@ exports.createCategory = asyncHandler(async (req, res) => {
         metaTitle,
         metaDescription,
         metaKeywords,
+        schema: parsedSchema,
         image,
         categoryicon,
         featuredimage,
@@ -57,7 +58,7 @@ exports.createCategory = asyncHandler(async (req, res) => {
 
 // Controller to get all categories
 exports.getCategories = asyncHandler(async (req, res) => {
-    const categories = await ProductCategory.find();
+    const categories = await ProductCategory.find().sort({ createdAt: -1 });
     res.status(200).json(categories);
 });
 
@@ -91,6 +92,10 @@ exports.updateCategory = asyncHandler(async (req, res) => {
     const { faqs } = req.body;
     const parsedFaqs = typeof faqs === 'string' ? JSON.parse(faqs) : faqs || [];
 
+    // for schema
+    const { schema } = req.body;
+    const parsedSchema = typeof schema === 'string' ? JSON.parse(schema) : schema || [];
+
     existingCategory.title = title || existingCategory.title;
     existingCategory.slug = slug || existingCategory.slug;
     existingCategory.shortdescription = shortdescription ||existingCategory.shortdescription;
@@ -108,7 +113,7 @@ exports.updateCategory = asyncHandler(async (req, res) => {
     existingCategory.updatedAt = Date.now();
     existingCategory.isActive = true || existingCategory.isActive;
     existingCategory.faqs = parsedFaqs || existingCategory.faqs;
-
+    existingCategory.schema = parsedSchema || existingCategory.schema;
     await existingCategory.save();
     res.status(200).json(existingCategory);
 });

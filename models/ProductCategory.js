@@ -21,6 +21,7 @@ const productCategorySchema = new mongoose.Schema({
             description:String,
         }
     ],
+    schema: [{type: String}],
     createdAt: {type: Date,default: Date.now,},
     updatedAt: {type: Date,default: Date.now,},
 
