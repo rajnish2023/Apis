@@ -79,7 +79,7 @@ exports.createUser = asyncHandler(async (req, res) => {
       return res.status(400).json({ error: 'Image upload failed or file size too large' });
     }
 
-    const { name, email, password, linkedin, aboutus, role } = req.body;
+    const { name, email, password, linkedin, aboutus, role, designation} = req.body;
 
     const hashedPassword = await bcrypt.hash(password, 10);  
     let profilePic = req.file ? `${req.file.filename}` : '';
@@ -96,7 +96,8 @@ exports.createUser = asyncHandler(async (req, res) => {
       profilePic,   
       linkedin,
       aboutus,
-      role
+      role,
+      designation
     });
 
     await newUser.save();
@@ -117,13 +118,14 @@ exports.getUsers = asyncHandler(async (req, res) => {
 // Update User (profile update)
 exports.updateUser = asyncHandler(async (req, res) => {
  
-  const { _id,name, email, linkedin, aboutus, role } = req.body;
+  const { _id,name, email, linkedin, aboutus, role, designation} = req.body;
     const updatedData = {
       name,
       email,
       linkedin,
       aboutus,
       role,
+      designation
     };
 
     if (req.file) {

@@ -11,6 +11,7 @@ const userSchema = new mongoose.Schema(
     linkedin: { type: String, default: '' },
     status: { type: String, enum: ['Pending', 'Active'], default: 'Pending' },
     role: { type: String, enum: ['superAdmin', 'admin', 'user','seo-expert','content-writer'], default: 'user' },
+    designation: { type:String}
   },
   { timestamps: true }
 );
