@@ -28,7 +28,7 @@ const generateSlug = (text = '') =>
 
 exports.getLocations = async (req, res) => {
   try {
-    const locations = await Location.find().sort({ createdAt: -1 });
+    const locations = await Location.find().populate('products').sort({ createdAt: -1 });
 
     res.json({
       success: true,
@@ -60,6 +60,7 @@ exports.createLocation = async (req, res) => {
     const galleriesData = JSON.parse(req.body.galleries || '[]');
     const faqs = JSON.parse(req.body.faqs || '[]');
     const schemas = JSON.parse(req.body.schemas || '[]');
+    const products = JSON.parse(req.body.products || '[]');
  
     let bannerPath = '';
     if (req.files?.banner) {
@@ -92,6 +93,7 @@ exports.createLocation = async (req, res) => {
       description,
       banner: bannerPath,
       galleries,
+      products,
       metaTitle,
       metaDescription,
       metaKeywords,
@@ -111,7 +113,7 @@ exports.createLocation = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const location = await Location.findById(id);
+    const location = await Location.findById(id).populate('products');
 
     if (!location) {
       return res.status(404).json({
@@ -156,6 +158,7 @@ exports.updateLocation = async (req, res) => {
     const galleriesData = JSON.parse(req.body.galleries || '[]');
     const faqs = JSON.parse(req.body.faqs || '[]');
     const schemas = JSON.parse(req.body.schemas || '[]');
+    const products = JSON.parse(req.body.products || '[]');
  
     if (req.files?.banner) {
       location.banner = saveFile(req.files.banner[0]);
@@ -190,7 +193,8 @@ exports.updateLocation = async (req, res) => {
     location.metaKeywords = metaKeywords ?? location.metaKeywords;
     location.status = status ?? location.status;
     location.faqs = faqs.length ? faqs : location.faqs;
-    location.schemas = schemas.length ? schemas : location.schemas
+    location.schemas = schemas.length ? schemas : location.schemas;
+    location.products = products;
 
     await location.save();
 

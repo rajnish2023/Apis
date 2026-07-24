@@ -37,6 +37,9 @@ router.get('/categorydetails/:slug', FrontViewController.getProductCategoryBySlu
 
 router.get('/productscategory/:category', FrontViewController.getProductsByCategorySlug);
 
+// Route to fetch products by parent category slug and subcategory slug
+router.get('/productscategory/:parentCategorySlug/:subcategorySlug', FrontViewController.getProductsBySubcategorySlug);
+
 
 // Route to fetch all active products
 router.get('/products', FrontViewController.getAllProducts);

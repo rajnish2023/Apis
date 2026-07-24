@@ -2,6 +2,16 @@ const asyncHandler = require('express-async-handler');
 const Product = require('../models/Product');
 const Category = require('../models/ProductCategory');
 
+const safeParseJSON = (data, defaultValue = []) => {
+  if (typeof data !== 'string') return data || defaultValue;
+  if (!data.trim()) return defaultValue;
+  try {
+    return JSON.parse(data);
+  } catch (e) {
+    return defaultValue;
+  }
+};
+
 // Slug generator
 const generateSlug = (text) => {
   return text.toLowerCase().trim()
@@ -14,8 +24,8 @@ const generateSlug = (text) => {
 exports.createProduct = asyncHandler(async (req, res) => {
   console.log(req.body);
   const {
-    title, price, stock, category, brand, sku,
-    description, metaTitle, metaDescription, metaKeywords, status,specifications,faqs,schema
+    title, price, stock, category, subcategory, brand, sku,
+    description, metaTitle, metaDescription, metaKeywords, status,specifications,faqs,schemaMarkup
   } = req.body;
 
   console.log(faqs || []);
@@ -31,6 +41,14 @@ exports.createProduct = asyncHandler(async (req, res) => {
     throw new Error('Category not found');
   }
 
+  if (subcategory && subcategory !== 'null' && subcategory !== '') {
+    const subcategoryExists = await Category.findById(subcategory);
+    if (!subcategoryExists) {
+      res.status(404);
+      throw new Error('Subcategory not found');
+    }
+  }
+
   const slug = generateSlug(title);
   const exists = await Product.findOne({ slug });
   if (exists) {
@@ -42,18 +60,19 @@ exports.createProduct = asyncHandler(async (req, res) => {
   const featuredimage = req.files?.featuredimage?.[0]?.filename || null;
 
    
-  const parsedFaqs = typeof faqs === 'string' ? JSON.parse(faqs) : faqs || [];
+  const parsedFaqs = safeParseJSON(faqs);
 
-  const parsedSpecifications =  typeof specifications === 'string' ? JSON.parse(specifications) : specifications || [];
+  const parsedSpecifications = safeParseJSON(specifications);
 
-  const parsedSchema = typeof schema === 'string' ? JSON.parse(schema) : schema || [];
+  const parsedSchema = safeParseJSON(schemaMarkup);
 
   const product = await Product.create({
-    title, slug, price, stock, category, brand, sku, description,
-    images, featuredimage, metaTitle, metaDescription, metaKeywords, status,specifications:parsedSpecifications,faqs: parsedFaqs,schema: parsedSchema
+    title, slug, price, stock, category, subcategory: subcategory && subcategory !== 'null' && subcategory !== '' ? subcategory : null, brand, sku, description,
+    images, featuredimage, metaTitle, metaDescription, metaKeywords, status,specifications:parsedSpecifications,faqs: parsedFaqs,schemaMarkup: parsedSchema
   });
 
   await product.populate('category', 'title slug');
+  await product.populate('subcategory', 'title slug');
 
   res.status(201).json({
     success: true,
@@ -64,34 +83,81 @@ exports.createProduct = asyncHandler(async (req, res) => {
 
 //Get all products
 exports.getAllProducts = asyncHandler(async (req, res) => {
-  const products = await Product.find().populate('category', 'title slug');
+  const products = await Product.find()
+    .populate({
+      path: 'category',
+      select: 'title slug parent',
+      populate: { path: 'parent', select: 'title slug' }
+    })
+    .populate('subcategory', 'title slug')
+    .sort({ createdAt: -1 });
+
+  const formatted = products.map(p => {
+    const doc = p.toObject();
+    if (doc.category && doc.category.parent) {
+      doc.subcategory = {
+        _id: doc.category._id,
+        title: doc.category.title,
+        slug: doc.category.slug
+      };
+      doc.category = {
+        _id: doc.category.parent._id,
+        title: doc.category.parent.title,
+        slug: doc.category.parent.slug
+      };
+    }
+    return doc;
+  });
+
   res.json({
     success: true,
-    count: products.length,
-    data: products
+    count: formatted.length,
+    data: formatted
   });
 });
 
 //Get single product
 exports.getProductById = asyncHandler(async (req, res) => {
-  const product = await Product.findById(req.params.id).populate('category', 'title slug description');
+  const product = await Product.findById(req.params.id)
+    .populate({
+      path: 'category',
+      select: 'title slug parent description',
+      populate: { path: 'parent', select: 'title slug description' }
+    })
+    .populate('subcategory', 'title slug description');
 
   if (!product) {
     res.status(404);
     throw new Error('Product not found');
   }
 
+  const doc = product.toObject();
+  if (doc.category && doc.category.parent) {
+    doc.subcategory = {
+      _id: doc.category._id,
+      title: doc.category.title,
+      slug: doc.category.slug,
+      description: doc.category.description
+    };
+    doc.category = {
+      _id: doc.category.parent._id,
+      title: doc.category.parent.title,
+      slug: doc.category.parent.slug,
+      description: doc.category.parent.description
+    };
+  }
+
   res.json({
     success: true,
-    data: product
+    data: doc
   });
 });
 
 //Update product
 exports.updateProduct = asyncHandler(async (req, res) => {
     const {
-      title, slug, price, stock, category, brand, sku,
-      description, metaTitle, metaDescription, metaKeywords, status,specifications,faqs,schema
+      title, slug, price, stock, category, subcategory, brand, sku,
+      description, metaTitle, metaDescription, metaKeywords, status,specifications,faqs,schemaMarkup
     } = req.body;
    
     console.log(faqs || []);
@@ -108,6 +174,9 @@ exports.updateProduct = asyncHandler(async (req, res) => {
     if (price !== undefined) product.price = price;
     if (stock !== undefined) product.stock = stock;
     if (category) product.category = category;
+    if (subcategory !== undefined) {
+      product.subcategory = subcategory && subcategory !== 'null' && subcategory !== '' ? subcategory : null;
+    }
     if (brand) product.brand = brand;
     if (sku) product.sku = sku;
     if (description) product.description = description;
@@ -116,18 +185,18 @@ exports.updateProduct = asyncHandler(async (req, res) => {
     if (metaKeywords !== undefined) product.metaKeywords = metaKeywords;
     if (status) product.status = status;
     if (faqs) {
-      const parsedFaqs = typeof faqs === 'string' ? JSON.parse(faqs) : faqs || [];
+      const parsedFaqs = safeParseJSON(faqs);
       product.faqs = parsedFaqs;
     }
 
     if (specifications) {
-      const parsedspecifications = typeof specifications === 'string' ? JSON.parse(specifications) : specifications || [];
+      const parsedspecifications = safeParseJSON(specifications);
       product.specifications = parsedspecifications;
     }
 
-    if (schema) {
-      const parsedSchema = typeof schema === 'string' ? JSON.parse(schema) : schema || [];
-      product.schema = parsedSchema;
+    if (schemaMarkup) {
+      const parsedSchema = safeParseJSON(schemaMarkup);
+      product.schemaMarkup = parsedSchema;
     }
   
     let existingImages = req.body.existingImages || [];
@@ -154,6 +223,7 @@ exports.updateProduct = asyncHandler(async (req, res) => {
   
     const updatedProduct = await product.save();
     await updatedProduct.populate('category', 'title slug');
+    await updatedProduct.populate('subcategory', 'title slug');
   
     res.json({
       success: true,
@@ -186,21 +256,22 @@ exports.updateProductStatus = asyncHandler(async (req, res) => {
     const { id } = req.params;
     const { status } = req.body;
     
-    const product = await Product.findById(id);
-    if (!product) {
+    const updatedProduct = await Product.findByIdAndUpdate(
+        id,
+        { status, updatedAt: Date.now() },
+        { new: true }
+    );
+    if (!updatedProduct) {
         res.status(404);
         throw new Error('Product not found');
     }
 
-    product.status = status;
-    await product.save();
     res.json({
         success: true,
         message: 'Product status updated successfully',
-        data: product
+        data: updatedProduct
     });
-}
-);
+});
 
 //update product Noindex status
 exports.updateProductNoindex = asyncHandler(async (req, res) => {

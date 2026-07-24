@@ -13,12 +13,22 @@ const storage = multer.diskStorage({
 });
 exports.upload = multer({ storage: storage });
 
+const safeParseJSON = (data, defaultValue = []) => {
+    if (typeof data !== 'string') return data || defaultValue;
+    if (!data.trim()) return defaultValue;
+    try {
+        return JSON.parse(data);
+    } catch (e) {
+        return defaultValue;
+    }
+};
+
 // Controller to create a new product category
 
 exports.createCategory = asyncHandler(async (req, res) => {
     
 
-    const { title, slug,shortdescription,extDescription,description,status,metaTitle,metaDescription,metaKeywords,faqs,schema } = req.body;
+    const { title, slug,shortdescription,extDescription,description,status,metaTitle,metaDescription,metaKeywords,faqs,schemaMarkup,parent } = req.body;
     console.log(req.body);
 
     if (!slug) {
@@ -30,11 +40,12 @@ exports.createCategory = asyncHandler(async (req, res) => {
     const aboutusimage = req.files?.aboutusimage?.[0]?.filename;
     const ctaimage = req.files?.ctaimage?.[0]?.filename;
 
-    const parsedFaqs = typeof faqs === 'string' ? JSON.parse(faqs) : faqs || [];
-    const parsedSchema = typeof schema === 'string' ? JSON.parse(schema) : schema || [];
+    const parsedFaqs = safeParseJSON(faqs);
+    const parsedSchema = safeParseJSON(schemaMarkup);
     const newCategory = new ProductCategory({
         title,
         slug,
+        parent: parent && parent !== 'null' && parent !== '' ? parent : null,
         shortdescription,
         extdesc: extDescription,
         description,
@@ -42,7 +53,7 @@ exports.createCategory = asyncHandler(async (req, res) => {
         metaTitle,
         metaDescription,
         metaKeywords,
-        schema: parsedSchema,
+        schemaMarkup: parsedSchema,
         image,
         categoryicon,
         featuredimage,
@@ -58,7 +69,7 @@ exports.createCategory = asyncHandler(async (req, res) => {
 
 // Controller to get all categories
 exports.getCategories = asyncHandler(async (req, res) => {
-    const categories = await ProductCategory.find().sort({ createdAt: -1 });
+    const categories = await ProductCategory.find().populate('parent', 'title slug').sort({ createdAt: -1 });
     res.status(200).json(categories);
 });
 
@@ -75,7 +86,7 @@ exports.getCategoryBySlug = asyncHandler(async (req, res) => {
 // Controller to update a category by ID
 exports.updateCategory = asyncHandler(async (req, res) => {
     const { Id } = req.params;
-    const { title, slug,shortdescription,extDescription, description,metaTitle, metaDescription, metaKeywords, } = req.body;
+    const { title, slug,shortdescription,extDescription, description,metaTitle, metaDescription, metaKeywords, parent } = req.body;
     
     const image = req.files?.image?.[0]?.filename;
     const categoryicon = req.files?.categoryicon?.[0]?.filename;
@@ -88,13 +99,21 @@ exports.updateCategory = asyncHandler(async (req, res) => {
         return res.status(404).json({ message: 'Category not found' });
     }
 
+    // prevent circular parent reference
+    if (parent !== undefined) {
+        if (parent === Id) {
+            return res.status(400).json({ message: 'A category cannot be its own parent.' });
+        }
+        existingCategory.parent = parent && parent !== 'null' && parent !== '' ? parent : null;
+    }
+
     // for faqs
     const { faqs } = req.body;
-    const parsedFaqs = typeof faqs === 'string' ? JSON.parse(faqs) : faqs || [];
+    const parsedFaqs = safeParseJSON(faqs);
 
     // for schema
-    const { schema } = req.body;
-    const parsedSchema = typeof schema === 'string' ? JSON.parse(schema) : schema || [];
+    const { schemaMarkup } = req.body;
+    const parsedSchema = safeParseJSON(schemaMarkup);
 
     existingCategory.title = title || existingCategory.title;
     existingCategory.slug = slug || existingCategory.slug;
@@ -113,7 +132,7 @@ exports.updateCategory = asyncHandler(async (req, res) => {
     existingCategory.updatedAt = Date.now();
     existingCategory.isActive = true || existingCategory.isActive;
     existingCategory.faqs = parsedFaqs || existingCategory.faqs;
-    existingCategory.schema = parsedSchema || existingCategory.schema;
+    existingCategory.schemaMarkup = parsedSchema || existingCategory.schemaMarkup;
     await existingCategory.save();
     res.status(200).json(existingCategory);
 });
@@ -150,14 +169,15 @@ exports.updateCategoryStatus = asyncHandler(async (req, res) => {
     const { Id } = req.params;
     const { status } = req.body;
 
-    const existingCategory = await ProductCategory.findById(Id);
-    if (!existingCategory) {
+    const updatedCategory = await ProductCategory.findByIdAndUpdate(
+        Id,
+        { status, updatedAt: Date.now() },
+        { new: true }
+    );
+    if (!updatedCategory) {
         return res.status(404).json({ message: 'Category not found' });
     }
-    existingCategory.status = status || existingCategory.status;
-    existingCategory.updatedAt = Date.now();
-    await existingCategory.save();
-    res.status(200).json(existingCategory);
+    res.status(200).json(updatedCategory);
 });
 
 

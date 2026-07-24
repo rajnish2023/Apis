@@ -13,6 +13,7 @@ const locationSchema = new mongoose.Schema(
         altTexts: [{ type: String }], 
       }
     ],
+    products: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Product' }],
 
     metaTitle: { type: String },
     metaDescription: { type: String },

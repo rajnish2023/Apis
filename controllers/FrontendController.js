@@ -12,7 +12,7 @@ const asyncHandler = require('express-async-handler');
 
 exports.getAllBlogs = async (req, res) => {
     try {
-        const blogs = await Blog.find({ status: 'Published' }).populate('author').populate('category');
+        const blogs = await Blog.find({ status: 'Published' }).populate('author').populate('category').sort({ createdAt: -1 });
         res.status(200).json(blogs);
     } catch (error) {
         res.status(500).json({ message: error.message });
@@ -49,7 +49,7 @@ exports.getBlogBySlug = async (req, res) => {
 
 exports.getCategories = async (req, res) => {
     try {
-        const categories = await BlogCategory.find({ status: 'Active' });
+        const categories = await BlogCategory.find({ status: 'Active' }).sort({ createdAt: -1 });
         res.status(200).json(categories);
     } catch (error) {
         res.status(500).json({ message: error.message });
@@ -62,7 +62,7 @@ exports.getBlogByCategorySlug = async (req, res) => {
     const { category } = req.params;
     try {
         const blogCategory = await BlogCategory.findOne({ slug: category });
-        const blogs = await Blog.find({ category: blogCategory._id });
+        const blogs = await Blog.find({ category: blogCategory._id }).sort({ createdAt: -1 });
         res.status(200).json(blogs);
     }
     catch (error) {
@@ -77,7 +77,7 @@ exports.getBlogsByAuthor = async (req, res) => {
     const { author } = req.params;
     try {
         const user = await User.findOne({ slug: author });
-        const blogs = await Blog.find({ author: user._id, status: 'Published' }).populate('author').populate('category');
+        const blogs = await Blog.find({ author: user._id, status: 'Published' }).populate('author').populate('category').sort({ createdAt: -1 });
         res.status(200).json(blogs);
     }
     catch (error) {
@@ -92,7 +92,7 @@ exports.getAuthors = async (req, res) => {
         const authors = await User.find({ 
             status: 'Active', 
             role: { $ne: 'superAdmin' }  
-        });
+        }).sort({ createdAt: -1 });
         res.status(200).json(authors);
     } catch (error) {
         res.status(500).json({ message: error.message });
@@ -118,7 +118,7 @@ exports.getBlogPreview = async (req, res) => {
 
 exports.getProductCategories = async (req, res) => {
     try {
-        const categories = await ProductCategory.find({ status: 'active' });
+        const categories = await ProductCategory.find({ status: 'active' }).populate('parent', 'title slug').sort({ createdAt: -1 });
         res.status(200).json(categories);
     } catch (error) {
         res.status(500).json({ message: error.message });
@@ -134,8 +134,19 @@ exports.getProductCategoryBySlug = async (req, res) => {
         if (!category) {
             return res.status(404).json({ message: 'Category not found or not active' });
         }
-        const products = await Product.find({ category: category._id, status: 'active' })
-            .select('title images slug');
+        
+        // Find all subcategories under this category
+        const subcategories = await ProductCategory.find({ parent: category._id, status: 'active' }).sort({ createdAt: -1 });
+        const subcategoryIds = subcategories.map(sub => sub._id);
+        const categoryIds = [category._id, ...subcategoryIds];
+
+        const products = await Product.find({
+            $or: [
+                { category: { $in: categoryIds } },
+                { subcategory: { $in: categoryIds } }
+            ],
+            status: 'active'
+        }).select('title images slug').sort({ createdAt: -1 });
         res.status(200).json({ category, products });
     }
     catch (error) {
@@ -147,8 +158,25 @@ exports.getProductCategoryBySlug = async (req, res) => {
 //fetch all products with status active and populate the category
 exports.getAllProducts = async (req, res) => {
     try {
-        const products = await Product.find({ status: 'active' }).populate('category');
-        res.status(200).json(products);
+        const products = await Product.find({ status: 'active' })
+            .populate({
+                path: 'category',
+                select: 'title slug parent',
+                populate: { path: 'parent', select: 'title slug' }
+            })
+            .populate('subcategory', 'title slug')
+            .sort({ createdAt: -1 });
+        
+        const formatted = products.map(p => {
+            const doc = p.toObject();
+            if (doc.category && doc.category.parent) {
+                doc.subcategory = doc.category;
+                doc.category = doc.category.parent;
+            }
+            return doc;
+        });
+
+        res.status(200).json(formatted);
     } catch (error) {
         res.status(500).json({ message: error.message });
     }
@@ -160,13 +188,24 @@ exports.getAllProducts = async (req, res) => {
 exports.getProductBySlug = async (req, res) => {
     const { slug } = req.params;
     try {
-        const product = await Product.findOne({ slug, status: 'active' }).populate('category');
+        const product = await Product.findOne({ slug, status: 'active' })
+            .populate({
+                path: 'category',
+                select: 'title slug parent description image featuredimage categoryicon aboutusimage ctaimage faqs metaTitle metaDescription metaKeywords status',
+                populate: { path: 'parent', select: 'title slug' }
+            })
+            .populate('subcategory', 'title slug');
         if (!product) {
             return res.status(404).json({ message: 'Product not found or not active' });
         }
+        const doc = product.toObject();
+        if (doc.category && doc.category.parent) {
+            doc.subcategory = doc.category;
+            doc.category = doc.category.parent;
+        }
         const relatedProducts = await
-            Product.find({ category: product.category, _id: { $ne: product._id }, status: 'active' }).select('title slug images');
-        res.status(200).json({ product, relatedProducts });
+            Product.find({ category: doc.category._id, _id: { $ne: doc._id }, status: 'active' }).select('title slug images').sort({ createdAt: -1 });
+        res.status(200).json({ product: doc, relatedProducts });
     }
     catch (error) {
         res.status(500).json({ message: error.message });
@@ -183,9 +222,23 @@ exports.getProductsByCategorySlug = async (req, res) => {
         if (!productCategory) {
             return res.status(404).json({ message: 'Category not found or not active' });
         }
-        const products = await Product.find({ category: productCategory._id, status: 'active' })
-            .select('title slug image')
-            .populate('category');
+
+        // Find all subcategories under this category
+        const subcategories = await ProductCategory.find({ parent: productCategory._id, status: 'active' }).sort({ createdAt: -1 });
+        const subcategoryIds = subcategories.map(sub => sub._id);
+        const categoryIds = [productCategory._id, ...subcategoryIds];
+
+        const products = await Product.find({
+            $or: [
+                { category: { $in: categoryIds } },
+                { subcategory: { $in: categoryIds } }
+            ],
+            status: 'active'
+        })
+        .select('title slug image')
+        .populate('category', 'title slug parent')
+        .populate('subcategory', 'title slug')
+        .sort({ createdAt: -1 });
         res.status(200).json({ category: productCategory, products });
     } catch (error) {
         res.status(500).json({ message: error.message });
@@ -208,7 +261,7 @@ exports.getProductBrassGalleryImages = asyncHandler(async (req, res) => {
 // get all locations
 exports.getAllLocations = asyncHandler(async (req,res) => {
  try {
-        const locations = await Location.find({ status: 'active' });
+        const locations = await Location.find({ status: 'active' }).populate('products').sort({ createdAt: -1 });
         res.status(200).json(locations);
     } catch (error) {
         res.status(500).json({ message: error.message });
@@ -220,7 +273,7 @@ exports.getAllLocations = asyncHandler(async (req,res) => {
 exports.locationdetails = asyncHandler(async (req,res) =>{
      const { slug } = req.params;
     try {
-        const location = await Location.findOne({ slug, status: 'active' });
+        const location = await Location.findOne({ slug, status: 'active' }).populate('products');
         if (!location) {
             return res.status(404).json({ message: 'Location not found or not published' });
         }
@@ -228,7 +281,42 @@ exports.locationdetails = asyncHandler(async (req,res) =>{
     } catch (error) {
         res.status(500).json({ message: error.message });
     }
-})
+});
+
+// fetch products by parent category slug and subcategory slug
+exports.getProductsBySubcategorySlug = async (req, res) => {
+    const { parentCategorySlug, subcategorySlug } = req.params;
+    try {
+        const parentCategory = await ProductCategory.findOne({ slug: parentCategorySlug, status: 'active' });
+        if (!parentCategory) {
+            return res.status(404).json({ message: 'Parent category not found or not active' });
+        }
+
+        const subcategory = await ProductCategory.findOne({ 
+            slug: subcategorySlug, 
+            parent: parentCategory._id, 
+            status: 'active' 
+        });
+        if (!subcategory) {
+            return res.status(404).json({ message: 'Subcategory not found or not active' });
+        }
+
+        const products = await Product.find({
+            $or: [
+                { subcategory: subcategory._id },
+                { category: subcategory._id }
+            ],
+            status: 'active'
+        })
+        .populate('category', 'title slug parent')
+        .populate('subcategory', 'title slug')
+        .sort({ createdAt: -1 });
+
+        res.status(200).json({ parentCategory, subcategory, products });
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
 
 
 
