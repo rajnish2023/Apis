@@ -270,16 +270,29 @@ exports.getAllLocations = asyncHandler(async (req,res) => {
 
 
 //get location details by slug
-exports.locationdetails = asyncHandler(async (req,res) =>{
-     const { slug } = req.params;
+ exports.locationdetails = asyncHandler(async (req, res) => {
+    const { slug } = req.params;
+
     try {
-        const location = await Location.findOne({ slug, status: 'active' }).populate('products');
+        const location = await Location.findOne({
+            slug,
+            status: "active",
+        }).populate({
+            path: "products",
+            select: "title slug images"
+        });
+
         if (!location) {
-            return res.status(404).json({ message: 'Location not found or not published' });
+            return res.status(404).json({
+                message: "Location not found or not published",
+            });
         }
+
         res.status(200).json(location);
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        res.status(500).json({
+            message: error.message,
+        });
     }
 });
 
