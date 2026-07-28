@@ -31,7 +31,9 @@ router.get('/blogs/preview/:slug', FrontViewController.getBlogPreview);
 router.get('/categories', FrontViewController.getProductCategories);
 
 // Route to ProductCategory details by slug
-router.get('/categorydetails/:slug', FrontViewController.getProductCategoryBySlug);
+router.get('/categorydetailstest/:categorySlug/:subcategorySlug', FrontViewController.getProductCategoryBySlugtest);
+
+router.get('/categorydetails/:slug',FrontViewController.getProductCategoryBySlug)
 
 // Route tp fetch all products by category slug
 

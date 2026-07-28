@@ -135,7 +135,6 @@ exports.getProductCategoryBySlug = async (req, res) => {
             return res.status(404).json({ message: 'Category not found or not active' });
         }
         
-        // Find all subcategories under this category
         const subcategories = await ProductCategory.find({ parent: category._id, status: 'active' }).sort({ createdAt: -1 });
         const subcategoryIds = subcategories.map(sub => sub._id);
         const categoryIds = [category._id, ...subcategoryIds];
@@ -148,6 +147,44 @@ exports.getProductCategoryBySlug = async (req, res) => {
             status: 'active'
         }).select('title images slug').sort({ createdAt: -1 });
         res.status(200).json({ category, products });
+    }
+    catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+
+exports.getProductCategoryBySlugtest = async (req, res) => {
+    const { categorySlug, subcategorySlug } = req.params;
+    
+    try {
+        const parentCategory = await ProductCategory.findOne({ 
+            slug: categorySlug, 
+            status: 'active' 
+        });
+
+        if (!parentCategory) {
+            return res.status(404).json({ message: 'Parent category not found or not active' });
+        }
+        
+        const subcategory = await ProductCategory.findOne({ 
+            slug: subcategorySlug,
+            parent: parentCategory._id,
+            status: 'active' 
+        });
+
+        if (!subcategory) {
+            return res.status(404).json({ message: 'Subcategory not found under this parent category' });
+        }
+        const products = await Product.find({
+            $or: [
+                { category: subcategory._id },
+                { subcategory: subcategory._id }
+            ],
+            status: 'active'
+        }).select('title images slug').sort({ createdAt: -1 });
+      
+        res.status(200).json({ category: subcategory, products });
     }
     catch (error) {
         res.status(500).json({ message: error.message });
