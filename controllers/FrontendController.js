@@ -240,8 +240,15 @@ exports.getProductBySlug = async (req, res) => {
             doc.subcategory = doc.category;
             doc.category = doc.category.parent;
         }
-        const relatedProducts = await
-            Product.find({ category: doc.category._id, _id: { $ne: doc._id }, status: 'active' }).select('title slug images').sort({ createdAt: -1 });
+        // Determine query for related products based on whether a subcategory exists
+        const relatedQuery = { _id: { $ne: doc._id }, status: 'active' };
+        if (product.subcategory) {
+            relatedQuery.subcategory = product.subcategory._id;
+        } else if (product.category) {
+            relatedQuery.category = product.category._id;
+        }
+
+        const relatedProducts = await Product.find(relatedQuery).select('title slug images').sort({ createdAt: -1 }).limit(10);
         res.status(200).json({ product: doc, relatedProducts });
     }
     catch (error) {
