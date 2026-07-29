@@ -45,7 +45,7 @@ exports.createCategory = asyncHandler(async (req, res) => {
     const newCategory = new ProductCategory({
         title,
         slug,
-        parent: parent && parent !== 'null' && parent !== '' ? parent : null,
+        parent: parent && parent !== 'null' && parent !== '' && parent !== 'none' ? parent : null,
         shortdescription,
         extdesc: extDescription,
         description,
@@ -104,7 +104,7 @@ exports.updateCategory = asyncHandler(async (req, res) => {
         if (parent === Id) {
             return res.status(400).json({ message: 'A category cannot be its own parent.' });
         }
-        existingCategory.parent = parent && parent !== 'null' && parent !== '' ? parent : null;
+        existingCategory.parent = parent && parent !== 'null' && parent !== '' && parent !== 'none' ? parent : null;
     }
 
     // for faqs
