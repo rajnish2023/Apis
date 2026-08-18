@@ -164,11 +164,21 @@ exports.updateLocation = async (req, res) => {
       location.banner = saveFile(req.files.banner[0]);
     }
  
+    if (!location.galleries || location.galleries.length === 0) {
+        location.galleries = [{ images: [], altTexts: [] }];
+    }
+    
+    if (galleriesData.length > 0 && galleriesData[0].images !== undefined) {
+        location.galleries[0].images = galleriesData[0].images;
+    }
+
     if (req.files?.gallery_0) {
       const newImgs = req.files.gallery_0.map((f) => saveFile(f));
       location.galleries[0].images.push(...newImgs);
-
-      location.galleries[0].altTexts = galleriesData[0]?.altTexts || [];
+    }
+    
+    if (galleriesData.length > 0) {
+        location.galleries[0].altTexts = galleriesData[0]?.altTexts || [];
     }
  
     if (title || slug) {
