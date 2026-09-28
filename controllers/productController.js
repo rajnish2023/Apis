@@ -25,7 +25,7 @@ exports.createProduct = asyncHandler(async (req, res) => {
   console.log(req.body);
   const {
     title, price, stock, category, subcategory, brand, sku,
-    description, metaTitle, metaDescription, metaKeywords, status,specifications,faqs,schemaMarkup
+    description, shortDescription, metaTitle, metaDescription, metaKeywords, status,specifications,faqs,schemaMarkup
   } = req.body;
 
   console.log(faqs || []);
@@ -67,7 +67,7 @@ exports.createProduct = asyncHandler(async (req, res) => {
   const parsedSchema = safeParseJSON(schemaMarkup);
 
   const product = await Product.create({
-    title, slug, price, stock, category, subcategory: subcategory && subcategory !== 'null' && subcategory !== '' ? subcategory : null, brand, sku, description,
+    title, slug, price, stock, category, subcategory: subcategory && subcategory !== 'null' && subcategory !== '' ? subcategory : null, brand, sku, description, shortDescription,
     images, featuredimage, metaTitle, metaDescription, metaKeywords, status,specifications:parsedSpecifications,faqs: parsedFaqs,schemaMarkup: parsedSchema
   });
 
@@ -157,7 +157,7 @@ exports.getProductById = asyncHandler(async (req, res) => {
 exports.updateProduct = asyncHandler(async (req, res) => {
     const {
       title, slug, price, stock, category, subcategory, brand, sku,
-      description, metaTitle, metaDescription, metaKeywords, status,specifications,faqs,schemaMarkup
+      description, shortDescription, metaTitle, metaDescription, metaKeywords, status,specifications,faqs,schemaMarkup
     } = req.body;
    
     console.log(faqs || []);
@@ -180,6 +180,7 @@ exports.updateProduct = asyncHandler(async (req, res) => {
     if (brand) product.brand = brand;
     if (sku) product.sku = sku;
     if (description) product.description = description;
+    if (shortDescription !== undefined) product.shortDescription = shortDescription;
     if (metaTitle !== undefined) product.metaTitle = metaTitle;
     if (metaDescription !== undefined) product.metaDescription = metaDescription;
     if (metaKeywords !== undefined) product.metaKeywords = metaKeywords;
