@@ -5,6 +5,7 @@ const productCategorySchema = new mongoose.Schema({
     slug: {type: String,required: true,unique: true,},
     parent: {type: mongoose.Schema.Types.ObjectId, ref: 'ProductCategory', default: null},
     shortdescription:{type: String},
+    sectionDescription: {type: String},
     extdesc: {type: String},
     description: {type: String,required: true,},
     image: {type: String},

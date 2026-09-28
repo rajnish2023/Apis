@@ -28,7 +28,7 @@ const safeParseJSON = (data, defaultValue = []) => {
 exports.createCategory = asyncHandler(async (req, res) => {
     
 
-    const { title, slug,shortdescription,extDescription,description,status,metaTitle,metaDescription,metaKeywords,faqs,schemaMarkup,parent } = req.body;
+    const { title, slug,shortdescription,sectionDescription,extDescription,description,status,metaTitle,metaDescription,metaKeywords,faqs,schemaMarkup,parent } = req.body;
     console.log(req.body);
 
     if (!slug) {
@@ -47,6 +47,7 @@ exports.createCategory = asyncHandler(async (req, res) => {
         slug,
         parent: parent && parent !== 'null' && parent !== '' && parent !== 'none' ? parent : null,
         shortdescription,
+        sectionDescription,
         extdesc: extDescription,
         description,
         status,
@@ -86,7 +87,7 @@ exports.getCategoryBySlug = asyncHandler(async (req, res) => {
 // Controller to update a category by ID
 exports.updateCategory = asyncHandler(async (req, res) => {
     const { Id } = req.params;
-    const { title, slug,shortdescription,extDescription, description,metaTitle, metaDescription, metaKeywords, parent } = req.body;
+    const { title, slug,shortdescription,sectionDescription,extDescription, description,metaTitle, metaDescription, metaKeywords, parent } = req.body;
     
     const image = req.files?.image?.[0]?.filename;
     const categoryicon = req.files?.categoryicon?.[0]?.filename;
@@ -118,6 +119,7 @@ exports.updateCategory = asyncHandler(async (req, res) => {
     existingCategory.title = title || existingCategory.title;
     existingCategory.slug = slug || existingCategory.slug;
     existingCategory.shortdescription = shortdescription ||existingCategory.shortdescription;
+    existingCategory.sectionDescription = sectionDescription !== undefined ? sectionDescription : existingCategory.sectionDescription;
     existingCategory.extdesc = extDescription ||existingCategory.extdesc;
     existingCategory.description = description || existingCategory.description;
     existingCategory.image = image || existingCategory.image;
