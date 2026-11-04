@@ -279,7 +279,7 @@ exports.getProductsByCategorySlug = async (req, res) => {
             ],
             status: 'active'
         })
-        .select('title slug image')
+        .select('title slug images')
         .populate('category', 'title slug parent')
         .populate('subcategory', 'title slug')
         .sort({ createdAt: -1 });
