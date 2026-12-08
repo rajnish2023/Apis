@@ -4,6 +4,7 @@ const path = require('path');
 
 const uploadPath = '/var/data/uploads';
 
+
 const ensureDir = (dir) => {
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(dir, { recursive: true });
